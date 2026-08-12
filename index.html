@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Store Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg: #121212;
+            --surface: #1e1e1e;
+            --primary: #bb86fc; /* Admin Purple */
+            --secondary: #03dac6;
+            --text: #e0e0e0;
+        }
+        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding-bottom: 50px; }
+        
+        /* Header */
+        .admin-header { background: #2c2c2c; padding: 20px; border-bottom: 2px solid var(--primary); display: flex; justify-content: space-between; align-items: center; }
+        h1 { margin: 0; font-size: 22px; color: var(--primary); }
+
+        /* Dashboard Stats */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 20px; }
+        .stat-card { background: var(--surface); padding: 20px; border-radius: 10px; text-align: center; border: 1px solid #333; }
+        .stat-num { font-size: 24px; font-weight: bold; color: var(--secondary); }
+        .stat-label { font-size: 12px; color: #aaa; }
+
+        /* Tabs */
+        .tabs { display: flex; padding: 0 20px; border-bottom: 1px solid #333; margin-bottom: 20px; overflow-x: auto; }
+        .tab-btn { background: none; border: none; color: #aaa; padding: 15px 20px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+        .tab-btn.active { color: var(--primary); border-bottom: 2px solid var(--primary); font-weight: bold; }
+
+        /* Sections */
+        .section { display: none; padding: 0 20px; }
+        .section.active { display: block; }
+
+        /* Forms */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 12px; margin-bottom: 5px; color: #888; }
+        input, select, textarea { width: 100%; background: #252525; border: 1px solid #333; color: #fff; padding: 12px; border-radius: 8px; outline: none; }
+        input:focus { border-color: var(--primary); }
+        textarea { height: 100px; resize: none; }
+
+        /* Buttons */
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-primary { background: var(--primary); color: #000; }
+        .btn-danger { background: #cf6679; color: #000; }
+        
+        /* List Items */
+        .list-item { background: var(--surface); padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #333; }
+        .item-info { flex: 1; }
+        .item-name { font-weight: bold; font-size: 14px; }
+        .item-sub { font-size: 11px; color: #888; }
+        .item-actions button { background: none; border: none; color: #aaa; margin-left: 10px; cursor: pointer; font-size: 16px; }
+        .item-actions .edit { color: var(--secondary); }
+        .item-actions .del { color: #cf6679; }
+
+        /* Toggle */
+        .toggle-wrapper { display: flex; align-items: center; margin-bottom: 15px; gap: 10px; }
+        .toggle-wrapper input { width: auto; }
+
+    </style>
+</head>
+<body>
+
+    <div class="admin-header">
+        <h1>Admin Panel</h1>
+        <i class="fa-solid fa-power-off" style="color: #cf6679;"></i>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div id="stat-apps" class="stat-num">0</div>
+            <div class="stat-label">Total Apps</div>
+        </div>
+        <div class="stat-card">
+            <div id="stat-dls" class="stat-num">0</div>
+            <div class="stat-label">Total Downloads</div>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('add-app')">Add App</button>
+        <button class="tab-btn" onclick="showTab('manage-apps')">Manage Apps</button>
+        <button class="tab-btn" onclick="showTab('notifications')">Notify</button>
+        <button class="tab-btn" onclick="showTab('categories')">Cats</button>
+    </div>
+
+    <!-- ADD APP SECTION -->
+    <div id="add-app" class="section active">
+        <form id="appForm">
+            <input type="hidden" id="edit-id">
+            
+            <div class="form-group">
+                <label>App Name</label>
+                <input type="text" id="a-name" required>
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="a-cat" required>
+                    <option value="Apps">Apps</option>
+                    <option value="Games">Games</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Icon URL</label>
+                <input type="url" id="a-icon" placeholder="https://..." required>
+            </div>
+            <div class="form-group">
+                <label>Banner URL (Optional)</label>
+                <input type="url" id="a-banner" placeholder="https://...">
+            </div>
+            <div class="form-group">
+                <label>Direct APK Link</label>
+                <input type="url" id="a-apk" placeholder="https://..." required>
+            </div>
+            <div class="form-group" style="display:flex; gap:10px;">
+                <div style="flex:1">
+                    <label>Version</label>
+                    <input type="text" id="a-ver" value="1.0">
+                </div>
+                <div style="flex:1">
+                    <label>Size</label>
+                    <input type="text" id="a-size" placeholder="15 MB">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Rating (1.0 - 5.0)</label>
+                <input type="number" id="a-rate" step="0.1" value="4.5">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="a-desc"></textarea>
+            </div>
+            
+            <div class="toggle-wrapper">
+                <input type="checkbox" id="a-feat"> <label>Featured (Slider)</label>
+                <input type="checkbox" id="a-trend"> <label>Trending</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="submit-btn">Publish App</button>
+            <button type="button" class="btn btn-danger" id="cancel-btn" style="display:none;" onclick="resetForm()">Cancel Edit</button>
+        </form>
+    </div>
+
+    <!-- MANAGE APPS SECTION -->
+    <div id="manage-apps" class="section">
+        <div class="form-group">
+            <input type="text" id="admin-search" placeholder="Search apps...">
+        </div>
+        <div id="admin-list"></div>
+    </div>
+
+    <!-- NOTIFICATIONS SECTION -->
+    <div id="notifications" class="section">
+        <h3>Broadcast Notification</h3>
+        <div class="form-group">
+            <label>Title</label>
+            <input type="text" id="n-title" placeholder="New Update!">
+        </div>
+        <div class="form-group">
+            <label>Message</label>
+            <textarea id="n-msg" placeholder="Check out the new app..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="sendNotification()">Send to All Users</button>
+        
+        <h3 style="margin-top:20px;">History</h3>
+        <div id="notif-history"></div>
+    </div>
+
+    <!-- CATEGORIES SECTION -->
+    <div id="categories" class="section">
+        <div class="form-group">
+            <label>New Category Name</label>
+            <input type="text" id="c-name">
+        </div>
+        <button class="btn btn-primary" onclick="addCategory()">Add Category</button>
+        <div id="cat-list" style="margin-top:20px;"></div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // 🔥 CONFIGURATION - PASTE SAME CONFIG HERE
+        const firebaseConfig = {
+            apiKey: "AIzaSyD_fYl4DxXufaznHL-u1ytsjiaod48-Zrc",
+            authDomain: "play-store-59b63.firebaseapp.com",
+            databaseURL: "https://play-store-59b63-default-rtdb.firebaseio.com",
+            projectId: "play-store-59b63",
+            storageBucket: "play-store-59b63.firebasestorage.app",
+            messagingSenderId: "8922022786",
+            appId: "1:8922022786:web:a78264dacc90e60855459b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // --- GLOBAL ADMIN LOGIC ---
+
+        // 1. Stats & List Init
+        const appsRef = ref(db, 'apps');
+        let appsData = {};
+
+        onValue(appsRef, (snapshot) => {
+            appsData = snapshot.val() || {};
+            const keys = Object.keys(appsData);
+            
+            // Stats
+            document.getElementById('stat-apps').innerText = keys.length;
+            let totalDl = 0;
+            keys.forEach(k => totalDl += (appsData[k].downloads || 0));
+            document.getElementById('stat-dls').innerText = totalDl;
+
+            // Render Manage List
+            renderAdminList(keys);
+        });
+
+        // 2. Categories
+        const catsRef = ref(db, 'categories');
+        onValue(catsRef, (snapshot) => {
+            const data = snapshot.val();
+            const select = document.getElementById('a-cat');
+            const list = document.getElementById('cat-list');
+            
+            select.innerHTML = '';
+            list.innerHTML = '';
+
+            if(data) {
+                Object.keys(data).forEach(k => {
+                    const cat = data[k];
+                    // Add to dropdown
+                    select.innerHTML += `<option value="${cat.name}">${cat.name}</option>`;
+                    // Add to list
+                    list.innerHTML += `
+                        <div class="list-item">
+                            <span>${cat.name}</span>
+                            <div class="item-actions">
+                                <button class="del" onclick="window.delCat('${k}')"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        });
+
+        // --- FUNCTIONS ---
+
+        // Render List
+        const renderAdminList = (keys) => {
+            const container = document.getElementById('admin-list');
+            const term = document.getElementById('admin-search').value.toLowerCase();
+            container.innerHTML = '';
+
+            keys.forEach(key => {
+                const app = appsData[key];
+                if(app.name.toLowerCase().includes(term)) {
+                    container.innerHTML += `
+                        <div class="list-item">
+                            <img src="${app.icon}" style="width:40px; height:40px; border-radius:5px; margin-right:10px;">
+                            <div class="item-info">
+                                <div class="item-name">${app.name}</div>
+                                <div class="item-sub">v${app.version} • ${app.downloads} DLs</div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="edit" onclick="window.editApp('${key}')"><i class="fa-solid fa-pen"></i></button>
+                                <button class="del" onclick="window.delApp('${key}')"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+        };
+        
+        // Search Listener
+        document.getElementById('admin-search').addEventListener('keyup', () => {
+            renderAdminList(Object.keys(appsData));
+        });
+
+        // Submit Form (Add/Edit)
+        document.getElementById('appForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('edit-id').value;
+            const data = {
+                name: document.getElementById('a-name').value,
+                category: document.getElementById('a-cat').value,
+                icon: document.getElementById('a-icon').value,
+                banner: document.getElementById('a-banner').value,
+                apk: document.getElementById('a-apk').value,
+                version: document.getElementById('a-ver').value,
+                size: document.getElementById('a-size').value,
+                rating: document.getElementById('a-rate').value,
+                description: document.getElementById('a-desc').value,
+                featured: document.getElementById('a-feat').checked,
+                trending: document.getElementById('a-trend').checked,
+                downloads: id ? appsData[id].downloads : 0 // Preserve downloads on edit
+            };
+
+            if (id) {
+                // Edit
+                update(ref(db, 'apps/' + id), data)
+                    .then(() => { alert('App Updated!'); resetForm(); })
+                    .catch(err => alert(err));
+            } else {
+                // Add New
+                push(ref(db, 'apps'), data)
+                    .then(() => { alert('App Published!'); resetForm(); })
+                    .catch(err => alert(err));
+            }
+        });
+
+        // Edit Setup
+        window.editApp = (key) => {
+            const app = appsData[key];
+            document.getElementById('edit-id').value = key;
+            document.getElementById('a-name').value = app.name;
+            document.getElementById('a-cat').value = app.category;
+            document.getElementById('a-icon').value = app.icon;
+            document.getElementById('a-banner').value = app.banner || '';
+            document.getElementById('a-apk').value = app.apk;
+            document.getElementById('a-ver').value = app.version;
+            document.getElementById('a-size').value = app.size;
+            document.getElementById('a-rate').value = app.rating;
+            document.getElementById('a-desc').value = app.description;
+            document.getElementById('a-feat').checked = app.featured;
+            document.getElementById('a-trend').checked = app.trending;
+
+            document.getElementById('submit-btn').innerText = "Update App";
+            document.getElementById('cancel-btn').style.display = "inline-block";
+            
+            showTab('add-app');
+            window.scrollTo(0,0);
+        };
+
+        // Delete App
+        window.delApp = (key) => {
+            if(confirm('Delete this app permanently?')) {
+                remove(ref(db, 'apps/' + key));
+            }
+        };
+
+        // Reset Form
+        window.resetForm = () => {
+            document.getElementById('appForm').reset();
+            document.getElementById('edit-id').value = '';
+            document.getElementById('submit-btn').innerText = "Publish App";
+            document.getElementById('cancel-btn').style.display = "none";
+        };
+
+        // Notification System
+        window.sendNotification = () => {
+            const title = document.getElementById('n-title').value;
+            const msg = document.getElementById('n-msg').value;
+            
+            if(!title || !msg) return alert('Fill fields');
+
+            push(ref(db, 'notifications'), {
+                title: title,
+                message: msg,
+                timestamp: Date.now()
+            }).then(() => {
+                alert('Notification Sent!');
+                document.getElementById('n-title').value = '';
+                document.getElementById('n-msg').value = '';
+                loadNotifHistory();
+            });
+        };
+
+        const loadNotifHistory = () => {
+            const histEl = document.getElementById('notif-history');
+            onValue(ref(db, 'notifications'), (snap) => {
+                histEl.innerHTML = '';
+                const d = snap.val();
+                if(d) {
+                    Object.keys(d).forEach(k => {
+                        histEl.innerHTML += `
+                            <div class="list-item">
+                                <div class="item-info">
+                                    <div class="item-name">${d[k].title}</div>
+                                    <div class="item-sub">${d[k].message}</div>
+                                </div>
+                                <button class="del" onclick="window.delNotif('${k}')"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        `;
+                    });
+                }
+            });
+        };
+        window.delNotif = (k) => remove(ref(db, 'notifications/' + k));
+        
+        // Load history on tab switch
+        window.showTab = (id) => {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active'); // simplified
+            
+            if(id === 'notifications') loadNotifHistory();
+        }
+
+        // Categories
+        window.addCategory = () => {
+            const name = document.getElementById('c-name').value;
+            if(name) {
+                push(ref(db, 'categories'), { name: name });
+                document.getElementById('c-name').value = '';
+            }
+        };
+        window.delCat = (k) => remove(ref(db, 'categories/' + k));
+
+    </script>
+</body>
+</html>
